@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>奶龙圣诞树</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: radial-gradient(ellipse at 50% 12%, #21336b 0%, #101a3d 42%, #070b20 78%, #04060f 100%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    position: relative;
+  }
+
+  /* ---------- 背景星星 / 雪花 ---------- */
+  .sky { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .star {
+    position: absolute; width: 2px; height: 2px; border-radius: 50%;
+    background: #fff; animation: twinkle var(--dur) ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: .15; transform: scale(.6); } to { opacity: 1; transform: scale(1.25); } }
+
+  .flake {
+    position: absolute; top: -12vh; border-radius: 50%;
+    width: var(--size); height: var(--size);
+    background: rgba(255,255,255,.9);
+    box-shadow: 0 0 6px rgba(255,255,255,.5);
+    animation: fall var(--dur) linear infinite;
+    opacity: var(--op);
+  }
+  @keyframes fall {
+    0%   { transform: translate3d(0, -12vh, 0) rotate(0deg); }
+    100% { transform: translate3d(var(--drift), 112vh, 0) rotate(360deg); }
+  }
+
+  /* ---------- 标题 ---------- */
+  h1 {
+    position: relative; z-index: 5; margin-top: 1vh;
+    font-size: clamp(22px, 4vw, 40px); font-weight: 800;
+    letter-spacing: 2px;
+    color: #fff4cf;
+    text-shadow: 0 0 18px rgba(255,214,102,.7), 0 3px 0 #c98f1c;
+    animation: titleGlow 3s ease-in-out infinite alternate;
+  }
+  @keyframes titleGlow { from { text-shadow: 0 0 10px rgba(255,214,102,.5), 0 3px 0 #c98f1c; } to { text-shadow: 0 0 26px rgba(255,214,102,.95), 0 3px 0 #c98f1c; } }
+  .subtitle { position: relative; z-index: 5; margin-top: 6px; font-size: 13px; letter-spacing: 4px; color: #b9c6ef; }
+
+  /* ---------- 舞台 ---------- */
+  .stage {
+    position: relative; z-index: 3;
+    width: 400px; height: 440px;
+    margin-top: -6px;
+    animation: float 5s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .stage svg.tree { position: absolute; inset: 0; width: 400px; height: 440px; overflow: visible; }
+
+  /* 树顶星星 */
+  .topstar {
+    position: absolute; left: 200px; top: 26px; width: 54px; height: 54px;
+    transform: translate(-50%,-50%);
+    transform-origin: center;
+    animation: spin 8s linear infinite, starPulse 1.8s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 10px rgba(255,224,120,.95));
+  }
+  @keyframes spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+  @keyframes starPulse { from { filter: drop-shadow(0 0 6px rgba(255,224,120,.6)); } to { filter: drop-shadow(0 0 20px rgba(255,236,150,1)); } }
+
+  /* 树上彩灯 */
+  .bulb { animation: bulbGlow var(--bd) ease-in-out infinite alternate; transform-origin: center; }
+  @keyframes bulbGlow { from { opacity: .35; r: 3; } to { opacity: 1; r: 4.6; } }
+
+  /* ---------- 奶龙挂饰 ---------- */
+  .dangler {
+    position: absolute; transform-origin: top center;
+    cursor: pointer;
+    filter: drop-shadow(0 6px 8px rgba(0,0,0,.35));
+  }
+  .dangler .string { position: absolute; left: 50%; top: 0; width: 2px; height: 14px; background: rgba(255,255,255,.55); transform: translateX(-50%); }
+  .dangler svg { display: block; margin-top: 14px; }
+  .swing { animation: swing var(--sw) ease-in-out infinite alternate; }
+  @keyframes swing { from { transform: translateX(-50%) rotate(-9deg); } to { transform: translateX(-50%) rotate(9deg); } }
+  .pop { animation: pop .5s cubic-bezier(.2,1.6,.4,1) !important; }
+  @keyframes pop { 0%{ transform: translateX(-50%) scale(1) rotate(0);} 45%{ transform: translateX(-50%) scale(1.35) rotate(12deg);} 100%{ transform: translateX(-50%) scale(1) rotate(0);} }
+
+  .nl-eye { transform-box: fill-box; transform-origin: center; animation: blink var(--bl) infinite; }
+  @keyframes blink { 0%,93%,100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+
+  /* 主角奶龙 */
+  .hero {
+    position: absolute; left: 200px; top: 214px;
+    transform: translate(-50%,-50%);
+    animation: heroBob 3.2s ease-in-out infinite;
+    filter: drop-shadow(0 10px 12px rgba(0,0,0,.4));
+    cursor: pointer;
+  }
+  @keyframes heroBob { 0%,100% { transform: translate(-50%,-50%) rotate(-3deg); } 50% { transform: translate(-50%,-58%) rotate(3deg); } }
+  .hat-pom { animation: pom 2.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: bottom center; }
+  @keyframes pom { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+
+  /* 礼物 */
+  .gift { transform-box: fill-box; transform-origin: bottom center; animation: giftHop 2.8s ease-in-out infinite; }
+  @keyframes giftHop { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5px) rotate(var(--rot)); } }
+
+  /* 地面雪堆 */
+  .ground {
+    position: absolute; z-index: 2; bottom: -58px; left: 50%;
+    width: 660px; height: 190px; transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, rgba(255,255,255,.98) 0%, rgba(234,240,255,.75) 40%, rgba(210,225,255,0) 72%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hint { position: absolute; z-index: 6; bottom: 14px; font-size: 12px; color: rgba(255,255,255,.55); letter-spacing: 1px; }
+</style>
+</head>
+<body>
+
+<div class="sky" id="sky"></div>
+
+<h1>🦖 奶龙圣诞树 🎄</h1>
+<div class="subtitle">MERRY CHRISTMAS · NAILONG EDITION</div>
+
+<div class="stage" id="stage">
+  <svg class="tree" viewBox="0 0 400 440" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="leaf1" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#12a86a"/><stop offset="1" stop-color="#0a7146"/>
+      </linearGradient>
+      <linearGradient id="leaf2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#16bd76"/><stop offset="1" stop-color="#0c8252"/>
+      </linearGradient>
+      <linearGradient id="leaf3" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#22d189"/><stop offset="1" stop-color="#109a61"/>
+      </linearGradient>
+      <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#6b3f1d"/><stop offset=".5" stop-color="#8d5a2b"/><stop offset="1" stop-color="#5e3718"/>
+      </linearGradient>
+    </defs>
+
+    <!-- 树干 -->
+    <rect x="184" y="322" width="32" height="66" rx="8" fill="url(#trunk)"/>
+    <!-- 三层树冠 -->
+    <path d="M200 150 L92 332 Q200 356 308 332 Z" fill="url(#leaf1)"/>
+    <path d="M200 96 L110 268 Q200 290 290 268 Z" fill="url(#leaf2)"/>
+    <path d="M200 50 L126 196 Q200 216 274 196 Z" fill="url(#leaf3)"/>
+    <!-- 高光 -->
+    <path d="M200 150 L92 332 Q120 340 150 344 L200 175 Z" fill="rgba(255,255,255,.06)"/>
+    <g id="lights"></g>
+    <!-- 礼物盒 -->
+    <g transform="translate(56,352)">
+      <g class="gift" style="--rot:-6deg">
+        <rect x="0" y="10" width="40" height="24" rx="4" fill="#E53935"/>
+        <rect x="-4" y="4" width="48" height="12" rx="3" fill="#EF5350"/>
+        <rect x="16" y="4" width="8" height="30" fill="#FFD93D"/>
+        <rect x="-4" y="21" width="48" height="8" fill="#FFD93D"/>
+        <path d="M20 6 q-14 -14 -20 -2 q10 6 20 2 M20 6 q14 -14 20 -2 q-10 6 -20 2" fill="#FFD93D"/>
+      </g>
+    </g>
+    <g transform="translate(298,356)">
+      <g class="gift" style="--rot:6deg">
+        <rect x="0" y="10" width="44" height="22" rx="4" fill="#4A90D9"/>
+        <rect x="-4" y="4" width="52" height="12" rx="3" fill="#5FA8EA"/>
+        <rect x="18" y="4" width="8" height="28" fill="#FF6B81"/>
+        <rect x="-4" y="20" width="52" height="8" fill="#FF6B81"/>
+        <path d="M22 6 q-14 -14 -20 -2 q10 6 20 2 M22 6 q14 -14 20 -2 q-10 6 -20 2" fill="#FF6B81"/>
+      </g>
+    </g>
+    <g transform="translate(118,364)">
+      <g class="gift" style="--rot:4deg">
+        <rect x="0" y="8" width="34" height="20" rx="4" fill="#8E5BD0"/>
+        <rect x="-4" y="3" width="42" height="11" rx="3" fill="#A06BE0"/>
+        <rect x="13" y="3" width="8" height="25" fill="#6EE7A8"/>
+        <rect x="-4" y="17" width="42" height="7" fill="#6EE7A8"/>
+        <path d="M17 5 q-12 -12 -18 -2 q9 5 18 2 M17 5 q12 -12 18 -2 q-9 5 -18 2" fill="#6EE7A8"/>
+      </g>
+    </g>
+  </svg>
+
+  <!-- 树顶星星 -->
+  <svg class="topstar" viewBox="0 0 100 100">
+    <polygon points="50,4 62,38 98,38 69,59 80,95 50,73 20,95 31,59 2,38 38,38"
+             fill="#FFD84D" stroke="#F5A623" stroke-width="3" stroke-linejoin="round"/>
+  </svg>
+
+  <div class="ground"></div>
+</div>
+
+<script>
+/* ---------- 星空 ---------- */
+const sky = document.getElementById('sky');
+for (let i = 0; i < 55; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  s.style.left = Math.random() * 100 + '%';
+  s.style.top = Math.random() * 70 + '%';
+  s.style.setProperty('--dur', (1.2 + Math.random() * 2.6) + 's');
+  s.style.animationDelay = (-Math.random() * 4) + 's';
+  sky.appendChild(s);
+}
+for (let i = 0; i < 70; i++) {
+  const f = document.createElement('div');
+  f.className = 'flake';
+  f.style.left = Math.random() * 100 + '%';
+  f.style.setProperty('--size', (2 + Math.random() * 5) + 'px');
+  f.style.setProperty('--dur', (6 + Math.random() * 9) + 's');
+  f.style.setProperty('--drift', (Math.random() * 120 - 60) + 'px');
+  f.style.setProperty('--op', (0.45 + Math.random() * 0.5).toFixed(2));
+  f.style.animationDelay = (-Math.random() * 12) + 's';
+  sky.appendChild(f);
+}
+
+/* ---------- 圣诞树上的彩灯 ---------- */
+const colors = ['#FF4D6D', '#FFD93D', '#4DD4FF', '#B79BFF', '#6EE7A8'];
+const lightsG = document.getElementById('lights');
+let bulbIndex = 0;
+function edge(x1, y1, x2, y2, n) {
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', (x1 + (x2 - x1) * t).toFixed(1));
+    c.setAttribute('cy', (y1 + (y2 - y1) * t).toFixed(1));
+    c.setAttribute('r', '4');
+    c.setAttribute('fill', colors[bulbIndex % colors.length]);
+    c.setAttribute('class', 'bulb');
+    c.style.setProperty('--bd', (0.6 + Math.random() * 1.1) + 's');
+    c.style.animationDelay = (-Math.random() * 2) + 's';
+    lightsG.appendChild(c);
+    bulbIndex++;
+  }
+}
+edge(96, 330, 200, 152, 7);
+edge(304, 330, 200, 152, 7);
+edge(114, 266, 200, 98, 5);
+edge(286, 266, 200, 98, 5);
+edge(130, 194, 200, 52, 4);
+edge(270, 194, 200, 52, 4);
+
+/* ---------- 奶龙 SVG ---------- */
+function nailongSVG(size, withHat) {
+  const hat = withHat ? `
+    <path d="M34 34 Q60 2 86 34 Q60 24 34 34 Z" fill="#E53935" stroke="#B71C1C" stroke-width="2"/>
+    <circle class="hat-pom" cx="60" cy="9" r="9" fill="#fff"/>
+    <rect x="31" y="31" width="58" height="10" rx="5" fill="#fff" stroke="#E0E0E0" stroke-width="1.5"/>` : '';
+  return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="b${size}${withHat?'h':'n'}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFD85E"/><stop offset="1" stop-color="#FFB62E"/>
+      </linearGradient>
+    </defs>
+    <!-- 背刺 -->
+    <path d="M26 52 L16 34 L40 46 Z" fill="#F0A825"/>
+    <path d="M60 42 L55 22 L71 40 Z" fill="#F0A825"/>
+    <path d="M94 52 L104 34 L80 46 Z" fill="#F0A825"/>
+    <!-- 小角 -->
+    <path d="M40 32 Q34 12 48 24 Z" fill="#EF9F1E"/>
+    <path d="M80 32 Q86 12 72 24 Z" fill="#EF9F1E"/>
+    <!-- 身体 -->
+    <ellipse cx="60" cy="66" rx="42" ry="38" fill="url(#b${size}${withHat?'h':'n'})" stroke="#E09A1B" stroke-width="2.5"/>
+    <!-- 肚皮 -->
+    <ellipse cx="60" cy="81" rx="24" ry="18" fill="#FFF0BC" opacity=".92"/>
+    <!-- 脚 -->
+    <ellipse cx="44" cy="101" rx="10" ry="5.5" fill="#F0A825"/>
+    <ellipse cx="76" cy="101" rx="10" ry="5.5" fill="#F0A825"/>
+    <!-- 腮红 -->
+    <ellipse cx="31" cy="72" rx="7" ry="4.2" fill="#FF8E9E" opacity=".65"/>
+    <ellipse cx="89" cy="72" rx="7" ry="4.2" fill="#FF8E9E" opacity=".65"/>
+    <!-- 眼睛 -->
+    <g class="nl-eye" style="--bl:${(3.5 + Math.random() * 3).toFixed(1)}s">
+      <ellipse cx="45" cy="60" rx="10" ry="11" fill="#fff"/>
+      <ellipse cx="75" cy="60" rx="10" ry="11" fill="#fff"/>
+      <circle cx="47" cy="61" r="5.2" fill="#33261A"/>
+      <circle cx="77" cy="61" r="5.2" fill="#33261A"/>
+      <circle cx="49" cy="58.5" r="1.9" fill="#fff"/>
+      <circle cx="79" cy="58.5" r="1.9" fill="#fff"/>
+    </g>
+    <!-- 嘴 -->
+    <path d="M52 75 Q60 85 68 75" fill="none" stroke="#8A5410" stroke-width="2.6" stroke-linecap="round"/>
+    ${hat}
+  </svg>`;
+}
+
+/* ---------- 摆放奶龙挂饰 ---------- */
+const stage = document.getElementById('stage');
+const spots = [
+  { x: 138, y: 252, s: 52, sw: 2.2 },
+  { x: 262, y: 252, s: 52, sw: 2.6 },
+  { x: 152, y: 176, s: 48, sw: 2.4 },
+  { x: 248, y: 176, s: 48, sw: 2.1 },
+  { x: 200, y: 118, s: 44, sw: 2.8 },
+];
+spots.forEach((p, i) => {
+  const d = document.createElement('div');
+  d.className = 'dangler swing';
+  d.style.left = p.x + 'px';
+  d.style.top = (p.y - 18) + 'px';
+  d.style.setProperty('--sw', p.sw + 's');
+  d.style.animationDelay = (-i * 0.4) + 's';
+  d.innerHTML = `<div class="string"></div>` + nailongSVG(p.s, false);
+  d.addEventListener('click', () => {
+    d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop');
+  });
+  stage.appendChild(d);
+});
+
+/* ---------- 主角奶龙(戴圣诞帽) ---------- */
+const hero = document.createElement('div');
+hero.className = 'hero';
+hero.innerHTML = nailongSVG(128, true);
+hero.addEventListener('click', () => {
+  hero.style.animation = 'none'; void hero.offsetWidth; hero.style.animation = '';
+});
+stage.appendChild(hero);
+</script>
+</body>
+</html>

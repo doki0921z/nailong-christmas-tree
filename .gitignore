@@ -1,0 +1,4 @@
+.workbuddy/
+preview*.png
+*.log
+.DS_Store
